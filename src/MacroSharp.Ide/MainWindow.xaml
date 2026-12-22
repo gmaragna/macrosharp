@@ -1,0 +1,148 @@
+<Window x:Class="MacroSharp.Ide.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dock="https://github.com/Dirkster99/AvalonDock"
+        xmlns:l="clr-namespace:MacroSharp.Ide"
+        Title="Macro#" Width="1360" Height="840" WindowStartupLocation="CenterScreen" Closing="OnClosing">
+  <Window.CommandBindings>
+    <CommandBinding Command="{x:Static l:Commands.NewProject}" Executed="NewProject"/>
+    <CommandBinding Command="{x:Static l:Commands.AddProject}" Executed="AddProject" CanExecute="NeedsSolution"/>
+    <CommandBinding Command="{x:Static l:Commands.OpenSolution}" Executed="OpenSolutionDialog"/>
+    <CommandBinding Command="{x:Static l:Commands.NewFile}" Executed="NewFile" CanExecute="NeedsSolution"/>
+    <CommandBinding Command="{x:Static l:Commands.Rename}" Executed="RenameItem" CanExecute="NeedsFile"/>
+    <CommandBinding Command="{x:Static l:Commands.DeleteItem}" Executed="DeleteItem" CanExecute="NeedsFile"/>
+    <CommandBinding Command="{x:Static l:Commands.SetStartup}" Executed="SetStartup" CanExecute="NeedsSolution"/>
+    <CommandBinding Command="Save" Executed="SaveCurrent" CanExecute="NeedsEditor"/>
+    <CommandBinding Command="{x:Static l:Commands.SaveAll}" Executed="SaveAllFiles"/>
+    <CommandBinding Command="{x:Static l:Commands.Build}" Executed="BuildSolution" CanExecute="CanBuild"/>
+    <CommandBinding Command="{x:Static l:Commands.Run}" Executed="RunProject" CanExecute="CanBuild"/>
+    <CommandBinding Command="{x:Static l:Commands.Stop}" Executed="StopProject" CanExecute="CanStop"/>
+    <CommandBinding Command="{x:Static l:Commands.Complete}" Executed="CompleteCode" CanExecute="NeedsEditor"/>
+    <CommandBinding Command="{x:Static l:Commands.GoToDefinition}" Executed="GoToDefinition" CanExecute="NeedsEditor"/>
+    <CommandBinding Command="{x:Static l:Commands.ShowGenerated}" Executed="ShowGenerated" CanExecute="NeedsSolution"/>
+    <CommandBinding Command="Help" Executed="ShowHelp"/>
+  </Window.CommandBindings>
+  <DockPanel>
+    <Menu DockPanel.Dock="Top" Padding="2">
+      <MenuItem Header="_File">
+        <MenuItem Header="_Nuovo progetto..." Command="{x:Static l:Commands.NewProject}"/>
+        <MenuItem Header="_Apri soluzione o progetto..." Command="{x:Static l:Commands.OpenSolution}"/>
+        <Separator/>
+        <MenuItem Header="_Salva" Command="Save"/>
+        <MenuItem Header="Salva _tutto" Command="{x:Static l:Commands.SaveAll}"/>
+        <Separator/>
+        <MenuItem Header="_Esci" Click="Exit"/>
+      </MenuItem>
+      <MenuItem Header="_Modifica">
+        <MenuItem Header="Annulla" Command="Undo"/>
+        <MenuItem Header="Ripeti" Command="Redo"/>
+        <Separator/>
+        <MenuItem Header="Taglia" Command="Cut"/>
+        <MenuItem Header="Copia" Command="Copy"/>
+        <MenuItem Header="Incolla" Command="Paste"/>
+        <Separator/>
+        <MenuItem Header="Trova" Command="Find"/>
+        <MenuItem Header="Completa parola" Command="{x:Static l:Commands.Complete}"/>
+        <MenuItem Header="Vai alla definizione" Command="{x:Static l:Commands.GoToDefinition}"/>
+      </MenuItem>
+      <MenuItem Header="_Visualizza">
+        <MenuItem Header="Esplora soluzioni" Click="ShowSolution"/>
+        <MenuItem Header="Proprietà" Click="ShowProperties"/>
+        <MenuItem Header="Elenco errori" Click="ShowErrors"/>
+        <MenuItem Header="Output" Click="ShowOutput"/>
+        <Separator/>
+        <MenuItem Header="C# generato" Command="{x:Static l:Commands.ShowGenerated}"/>
+      </MenuItem>
+      <MenuItem Header="_Progetto">
+        <MenuItem Header="Aggiungi nuovo file..." Command="{x:Static l:Commands.NewFile}"/>
+        <MenuItem Header="Aggiungi nuovo progetto..." Command="{x:Static l:Commands.AddProject}"/>
+        <MenuItem Header="Imposta come progetto di avvio" Command="{x:Static l:Commands.SetStartup}"/>
+      </MenuItem>
+      <MenuItem Header="_Compila">
+        <MenuItem Header="Compila soluzione" Command="{x:Static l:Commands.Build}"/>
+        <MenuItem Header="Avvia" Command="{x:Static l:Commands.Run}"/>
+        <MenuItem Header="Arresta" Command="{x:Static l:Commands.Stop}"/>
+      </MenuItem>
+      <MenuItem Header="_?">
+        <MenuItem Header="Guida di Macro#" Command="Help"/>
+      </MenuItem>
+    </Menu>
+    <ToolBarTray DockPanel.Dock="Top" IsLocked="True">
+      <ToolBar>
+        <Button Content="Nuovo progetto" Command="{x:Static l:Commands.NewProject}"/>
+        <Button Content="Apri" Command="{x:Static l:Commands.OpenSolution}"/>
+        <Button Content="Salva tutto" Command="{x:Static l:Commands.SaveAll}"/>
+        <Separator/>
+        <Button Content="Compila" Command="{x:Static l:Commands.Build}"/>
+        <Button Command="{x:Static l:Commands.Run}" AutomationProperties.Name="Avvia">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="▶ " Foreground="Green"/><TextBlock Text="Avvia"/></StackPanel>
+        </Button>
+        <Button Command="{x:Static l:Commands.Stop}" AutomationProperties.Name="Arresta">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="■ " Foreground="Firebrick"/><TextBlock Text="Arresta"/></StackPanel>
+        </Button>
+        <Separator/>
+        <Button Content="Guida (F1)" Command="Help"/>
+      </ToolBar>
+    </ToolBarTray>
+    <StatusBar DockPanel.Dock="Bottom" Background="#007ACC" Foreground="White">
+      <TextBlock x:Name="Status" Text="Pronto"/>
+      <StatusBarItem HorizontalAlignment="Right"><TextBlock x:Name="CaretInfo"/></StatusBarItem>
+    </StatusBar>
+    <dock:DockingManager x:Name="Dock" ActiveContentChanged="OnActiveChanged">
+      <dock:LayoutRoot>
+        <dock:LayoutPanel Orientation="Horizontal">
+          <dock:LayoutPanel Orientation="Vertical">
+            <dock:LayoutDocumentPane x:Name="Documents"/>
+            <dock:LayoutAnchorablePane DockHeight="200">
+              <dock:LayoutAnchorable x:Name="ErrorsPane" Title="Elenco errori" ContentId="errori" CanClose="False">
+                <ListView x:Name="Errors" MouseDoubleClick="OpenError" BorderThickness="0" AutomationProperties.Name="Elenco errori">
+                  <ListView.View>
+                    <GridView>
+                      <GridViewColumn Header="Codice" Width="80" DisplayMemberBinding="{Binding Code}"/>
+                      <GridViewColumn Header="Descrizione" Width="620" DisplayMemberBinding="{Binding Message}"/>
+                      <GridViewColumn Header="File" Width="150" DisplayMemberBinding="{Binding FileName}"/>
+                      <GridViewColumn Header="Riga" Width="50" DisplayMemberBinding="{Binding Line}"/>
+                    </GridView>
+                  </ListView.View>
+                </ListView>
+              </dock:LayoutAnchorable>
+              <dock:LayoutAnchorable x:Name="OutputPane" Title="Output" ContentId="output" CanClose="False">
+                <TextBox x:Name="Output" IsReadOnly="True" FontFamily="Consolas" BorderThickness="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Output"/>
+              </dock:LayoutAnchorable>
+            </dock:LayoutAnchorablePane>
+          </dock:LayoutPanel>
+          <dock:LayoutPanel Orientation="Vertical" DockWidth="290">
+            <dock:LayoutAnchorablePane>
+              <dock:LayoutAnchorable x:Name="SolutionPane" Title="Esplora soluzioni" ContentId="soluzione" CanClose="False">
+                <TreeView x:Name="Tree" BorderThickness="0" MouseDoubleClick="OpenNode" KeyDown="TreeKey" SelectedItemChanged="OnNodeSelected" AutomationProperties.Name="Esplora soluzioni">
+                  <TreeView.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Aggiungi nuovo file..." Command="{x:Static l:Commands.NewFile}"/>
+                      <MenuItem Header="Aggiungi nuovo progetto..." Command="{x:Static l:Commands.AddProject}"/>
+                      <MenuItem Header="Imposta come progetto di avvio" Command="{x:Static l:Commands.SetStartup}"/>
+                      <Separator/>
+                      <MenuItem Header="Rinomina..." Command="{x:Static l:Commands.Rename}"/>
+                      <MenuItem Header="Elimina" Command="{x:Static l:Commands.DeleteItem}"/>
+                    </ContextMenu>
+                  </TreeView.ContextMenu>
+                </TreeView>
+              </dock:LayoutAnchorable>
+            </dock:LayoutAnchorablePane>
+            <dock:LayoutAnchorablePane DockHeight="220">
+              <dock:LayoutAnchorable x:Name="PropertiesPane" Title="Proprietà" ContentId="proprieta" CanClose="False">
+                <ListView x:Name="Properties" BorderThickness="0">
+                  <ListView.View>
+                    <GridView>
+                      <GridViewColumn Header="Nome" Width="95" DisplayMemberBinding="{Binding Key}"/>
+                      <GridViewColumn Header="Valore" Width="180" DisplayMemberBinding="{Binding Value}"/>
+                    </GridView>
+                  </ListView.View>
+                </ListView>
+              </dock:LayoutAnchorable>
+            </dock:LayoutAnchorablePane>
+          </dock:LayoutPanel>
+        </dock:LayoutPanel>
+      </dock:LayoutRoot>
+    </dock:DockingManager>
+  </DockPanel>
+</Window>

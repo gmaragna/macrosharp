@@ -1,0 +1,42 @@
+proc Main()
+{
+    if Cliente.All.Any() { out "Dati già presenti"; }
+    else { DatiDiProva(); }
+
+    AumentaFido(1000);
+
+    each c in Cliente where c.Fido > 0 by c.Fido desc, c.Nome
+    {
+        out "{c.Nome,-10} fido {c.Fido:0.00} modificato: {c.ModificatoIl != null}";
+    }
+
+    each o in Ordine where o.Cliente.Nome == "Rossi" { out "Ordine {o.Id}: {o.Prodotto.Descrizione} = {o.Totale():0.00}"; }
+
+    try { ins Cliente { Nome = "Troppo", Fido = 99999 }; }
+    catch (e) { out "Rifiutato:", e.Message; }
+
+    out "Clienti: {ContaCliente()}, ordini: {ContaOrdine()}";
+    for i in 1..3 { if (i == 2) next; out "giro {i}"; }
+
+    cs
+    {
+        var somma = Enumerable.Range(1, 10).Sum();
+        Console.WriteLine($"C# puro: {somma}");
+    }
+}
+
+proc DatiDiProva()
+{
+    tx
+    {
+        var rossi = ins Cliente { Nome = "Rossi", Email = "rossi@example.com", Fido = 2000 };
+        ins Cliente { Nome = "Bianchi", Email = "bianchi@example.com" };
+        var vite = ins Prodotto { Codice = "V01", Descrizione = "Vite", Prezzo = 0.15 };
+        ins Ordine { Cliente = rossi, Prodotto = vite, Quantita = 200 };
+    }
+}
+
+proc AumentaFido(minimo: dec)
+{
+    upd c in Cliente where c.Fido > minimo { c.Fido *= 1.1; }
+}

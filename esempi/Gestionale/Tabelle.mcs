@@ -1,0 +1,46 @@
+// Senza 'key' la chiave è Id: int auto
+tbl Cliente
+{
+    Nome: text[100] req;
+    Email: text[200]? uniq;
+    Fido: dec = 1000;
+
+    on ins
+    {
+        if (Fido > 50000) err "Fido troppo alto per {Nome}";
+    }
+}
+
+tbl Prodotto
+{
+    key Codice: text[10];
+    Descrizione: text req;
+    Prezzo: dec;
+}
+
+tbl Ordine
+{
+    Cliente: Cliente req;
+    Prodotto: Prodotto req;
+    Quantita: int = 1;
+    Data: date = date.FromDateTime(dt.Today);
+
+    func Totale(): dec { ret Quantita * Prodotto.Prezzo; }
+}
+
+// Una macro aggiunge gli stessi campi e gli stessi eventi a più tabelle
+mac Audit(T)
+{
+    ext T
+    {
+        CreatoIl: dt;
+        ModificatoIl: dt?;
+        on ins { CreatoIl = dt.Now; }
+        on upd { ModificatoIl = dt.Now; }
+    }
+
+    func Conta$T(): int { ret T.All.Count(); }
+}
+
+use Audit(Cliente);
+use Audit(Ordine);

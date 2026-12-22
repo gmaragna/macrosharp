@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- L'SDK si trova sempre accanto a questo file. -->
+    <MacroSharpSdk>$(MSBuildThisFileDirectory)</MacroSharpSdk>
+  </PropertyGroup>
+  <ItemGroup>
+    <MacroSharp Include="**\*.mcs" Exclude="bin\**;obj\**" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <Reference Include="MacroSharp.Runtime" HintPath="$(MacroSharpSdk)runtime\MacroSharp.Runtime.dll" />
+    <UpToDateCheckInput Include="@(MacroSharp)" />
+  </ItemGroup>
+  <Target Name="MacroSharpCompile" BeforeTargets="BeforeCompile;CoreCompile">
+    <PropertyGroup>
+      <!-- Qui e non sopra: IntermediateOutputPath è definito dopo l'import. -->
+      <MacroSharpGenerated>$(IntermediateOutputPath)MacroSharp.g.cs</MacroSharpGenerated>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)macrosharp.rsp" Lines="@(MacroSharp->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+    <!-- Riferimenti usati dall'IDE per IntelliSense, compresi i pacchetti NuGet del progetto. -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)..\..\macrosharp.refs" Lines="@(ReferencePath)" Overwrite="true" WriteOnlyWhenDifferent="true" Encoding="UTF-8" />
+    <Exec Command="dotnet &quot;$(MacroSharpSdk)msc\msc.dll&quot; --out &quot;$(MacroSharpGenerated)&quot; &quot;@$(IntermediateOutputPath)macrosharp.rsp&quot;" StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
+    <ItemGroup>
+      <Compile Include="$(MacroSharpGenerated)" />
+      <FileWrites Include="$(MacroSharpGenerated)" />
+    </ItemGroup>
+  </Target>
+</Project>
