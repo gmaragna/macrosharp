@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MacroSharp",
+  "classifications": ["Macro#", "Console"],
+  "identity": "MacroSharp.console",
+  "groupIdentity": "MacroSharp.console",
+  "name": "Applicazione console Macro#",
+  "description": "Programma Macro# che legge dalla tastiera e scrive a video",
+  "shortName": "mcs-console",
+  "sourceName": "MacroApp1",
+  "defaultName": "MacroApp1",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "primaryOutputs": [{ "path": "MacroApp1.csproj" }]
+}

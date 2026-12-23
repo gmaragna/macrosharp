@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Si compila con MSBuild di Visual Studio, tramite build.ps1, che prima prepara SDK, server, modelli e guida in dist. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <UseWPF>true</UseWPF>
+    <VSSDKBuildToolsAutoSetup>true</VSSDKBuildToolsAutoSetup>
+    <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <UseCodebase>true</UseCodebase>
+    <DeployExtension>false</DeployExtension>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Dist>$(MSBuildThisFileDirectory)..\..\dist\</Dist>
+    <NoWarn>$(NoWarn);VSTHRD010;VSIXCompatibility1001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.SDK" Version="17.14.40265" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VisualStudio.LanguageServer.Client" Version="17.14.60" ExcludeAssets="runtime" />
+    <PackageReference Include="Microsoft.VSSDK.BuildTools" Version="18.11.1098" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Grammars\*;editor.pkgdef;macrosharp-language-configuration.json" IncludeInVSIX="true" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Dist)sdk\**" IncludeInVSIX="true" VSIXSubPath="sdk\%(RecursiveDir)" Link="sdk\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(Dist)server\**" IncludeInVSIX="true" VSIXSubPath="server\%(RecursiveDir)" Link="server\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="$(Dist)templates\*.nupkg" IncludeInVSIX="true" VSIXSubPath="templates" Link="templates\%(Filename)%(Extension)" />
+    <Content Include="$(Dist)guida.html" IncludeInVSIX="true" VSIXSubPath="." Link="guida.html" />
+  </ItemGroup>
+
+</Project>

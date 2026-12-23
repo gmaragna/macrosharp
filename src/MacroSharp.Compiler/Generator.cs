@@ -11,7 +11,8 @@ public sealed class Writer
 
     public Writer Gen(string s)
     {
-        if (_file != null) { _sb.Append("\n#line default\n"); _file = null; }
+        // hidden: il debugger salta il codice generato invece di mostrarlo.
+        if (_file != null) { _sb.Append("\n#line hidden\n"); _file = null; }
         _sb.Append(s).Append('\n');
         return this;
     }

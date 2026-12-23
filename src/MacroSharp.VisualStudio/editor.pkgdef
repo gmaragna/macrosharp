@@ -1,0 +1,11 @@
+[$RootKey$\TextMate\Repositories]
+"MacroSharp"="$PackageFolder$\Grammars"
+
+[$RootKey$\TextMate\LanguageConfiguration\GrammarMapping]
+"source.macrosharp"="$PackageFolder$\macrosharp-language-configuration.json"
+
+[$RootKey$\TextMate\LanguageConfiguration\ContentTypeMapping]
+"MacroSharp"="$PackageFolder$\macrosharp-language-configuration.json"
+
+[$RootKey$\TemplateEngine\Templates\MacroSharp\0.1.0]
+"InstalledPath"="$PackageFolder$\templates"

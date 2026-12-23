@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MacroSharp.Compiler\MacroSharp.Compiler.csproj" />
     <ProjectReference Include="..\..\src\MacroSharp.Language\MacroSharp.Language.csproj" />
+    <ProjectReference Include="..\..\src\MacroSharp.Server\MacroSharp.Server.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,13 @@
+proc Main()
+{
+    if !Cliente.All.Any()
+    {
+        var c = ins Cliente { Nome = "Rossi", Fido = 2000 };
+        ins Ordine { Cliente = c, Importo = 150 };
+    }
+
+    each o in Ordine by o.Data desc
+    {
+        out o.Data, o.Cliente.Nome, "{o.Importo:0.00}";
+    }
+}

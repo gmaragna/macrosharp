@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MacroSharp",
+  "classifications": ["Macro#", "Console", "Database"],
+  "identity": "MacroSharp.gestionale",
+  "groupIdentity": "MacroSharp.gestionale",
+  "name": "Gestionale Macro# con database",
+  "description": "Programma Macro# con tabelle collegate e database SQLite",
+  "shortName": "mcs-gestionale",
+  "sourceName": "Gestionale1",
+  "defaultName": "Gestionale1",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "primaryOutputs": [{ "path": "Gestionale1.csproj" }]
+}

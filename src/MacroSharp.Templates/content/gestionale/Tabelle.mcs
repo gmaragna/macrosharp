@@ -1,0 +1,12 @@
+tbl Cliente
+{
+    Nome: text[100] req;
+    Fido: dec = 1000;
+}
+
+tbl Ordine
+{
+    Cliente: Cliente req;
+    Data: date = date.FromDateTime(dt.Today);
+    Importo: dec;
+}

@@ -200,4 +200,35 @@ public static class Help
         }
         return sb.ToString();
     }
+
+    /// <summary>La guida come pagina unica; ogni voce ha come ancora la sua parola.</summary>
+    public static string Html()
+    {
+        static string E(string s) => System.Net.WebUtility.HtmlEncode(s);
+        static string Id(string s) => E(s.Replace(' ', '-'));
+        var sb = new StringBuilder("""
+            <!DOCTYPE html>
+            <html lang="it"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><title>Guida di Macro#</title><style>
+            body { font: 15px/1.5 "Segoe UI", sans-serif; margin: 0; color: #1e1e1e; background: #fff; }
+            .nav { position: fixed; top: 0; bottom: 0; width: 170px; overflow: auto; padding: 12px 16px; background: #f3f3f3; }
+            .nav b { display: block; margin-top: 10px; } .nav a { display: block; color: #0b5cad; text-decoration: none; }
+            .main { margin-left: 202px; padding: 12px 28px; max-width: 820px; }
+            .voce { padding-top: 10px; } .voce:target h3 { background: #fff3c4; }
+            pre { background: #f6f8fa; border: 1px solid #ddd; padding: 10px; overflow: auto; } code, pre { font-family: Consolas, monospace; }
+            @media (prefers-color-scheme: dark) { body { color: #ddd; background: #1e1e1e; } .nav, pre { background: #2a2a2a; border-color: #444; } .nav a { color: #6cb6ff; } .voce:target h3 { background: #5a4a10; } }
+            </style></head><body><div class="nav">
+            """);
+        foreach (var g in Topics.GroupBy(t => t.Group))
+        {
+            sb.Append($"<b>{E(g.Key)}</b>");
+            foreach (var t in g) sb.Append($"<a href=\"#{Id(t.Word)}\">{E(t.Word)}</a>");
+        }
+        sb.Append("</div><div class=\"main\"><h1>Guida di Macro#</h1>");
+        foreach (var t in Topics)
+            sb.Append($"\n<div class=\"voce\" id=\"{Id(t.Word)}\"><h3><code>{E(t.Word)}</code>: {E(t.Title)}</h3><p>{E(t.Text)}</p><p><b>Sintassi:</b> <code>{E(t.Syntax)}</code></p><pre>{E(t.Example)}</pre></div>");
+        // Parole spiegate nella voce di un'altra: ancore vuote, così F1 le trova lo stesso.
+        foreach (var w in Kw.All.Concat(Kw.Types.Keys).Append("num").Distinct().Where(w => Topics.All(t => t.Word != w)))
+            if (Find(w) is { } t) sb.Replace($"<div class=\"voce\" id=\"{Id(t.Word)}\">", $"<div class=\"voce\" id=\"{Id(t.Word)}\"><a id=\"{E(w)}\"></a>");
+        return sb.Append("</div></body></html>\n").ToString();
+    }
 }

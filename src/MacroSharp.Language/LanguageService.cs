@@ -24,7 +24,7 @@ public sealed class LanguageService(string projectDir, string sdkDir)
     static readonly SymbolDisplayFormat Display = SymbolDisplayFormat.MinimallyQualifiedFormat;
 
     List<MetadataReference>? _refs;
-    DateTime _refsTime;
+    string? _refsStamp;
 
     string RefsFile => Path.Combine(projectDir, "obj", "macrosharp.refs");
 
@@ -33,11 +33,13 @@ public sealed class LanguageService(string projectDir, string sdkDir)
     {
         lock (this)
         {
-            var time = File.Exists(RefsFile) ? File.GetLastWriteTimeUtc(RefsFile) : default;
-            if (_refs != null && time == _refsTime) return _refs;
-            _refsTime = time;
-            var paths = time != default
-                ? File.ReadAllLines(RefsFile).Where(File.Exists)
+            var listed = File.Exists(RefsFile) ? File.ReadAllLines(RefsFile).Where(File.Exists).ToList() : [];
+            // Conta anche la data delle DLL: una libreria ricompilata può avere metodi nuovi.
+            var stamp = string.Join('|', listed.Select(p => $"{p}:{File.GetLastWriteTimeUtc(p).Ticks}"));
+            if (_refs != null && stamp == _refsStamp) return _refs;
+            _refsStamp = stamp;
+            var paths = listed.Count > 0
+                ? listed
                 : Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll")
                     .Where(p => Path.GetFileName(p) is var n && (n.StartsWith("System.") || n is "mscorlib.dll" or "netstandard.dll" or "Microsoft.CSharp.dll") && !n.Contains(".Native"))
                     .Concat(Directory.Exists(Path.Combine(sdkDir, "runtime")) ? Directory.GetFiles(Path.Combine(sdkDir, "runtime"), "*.dll").Where(p => !Path.GetFileName(p).StartsWith("e_sqlite3")) : []);

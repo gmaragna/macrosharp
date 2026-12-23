@@ -2,7 +2,7 @@ using System.Text;
 using MacroSharp.Compiler;
 
 Console.OutputEncoding = new UTF8Encoding(false);
-if (args is ["--guida", var guide]) { File.WriteAllText(guide, Help.Markdown(), new UTF8Encoding(false)); return 0; }
+if (args is ["--guida", var guide]) { File.WriteAllText(guide, Path.GetExtension(guide) == ".html" ? Help.Html() : Help.Markdown(), new UTF8Encoding(false)); return 0; }
 string? output = null;
 var files = new List<string>();
 for (int i = 0; i < args.Length; i++)

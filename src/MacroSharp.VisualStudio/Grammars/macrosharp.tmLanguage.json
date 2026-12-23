@@ -1,0 +1,39 @@
+{
+  "name": "MacroSharp",
+  "scopeName": "source.macrosharp",
+  "fileTypes": ["mcs"],
+  "patterns": [{ "include": "#code" }],
+  "repository": {
+    "code": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        {
+          "match": "\\b(tbl|proc|func|mac)\\s+([A-Za-z_][\\w$]*)",
+          "captures": { "1": { "name": "keyword.other.macrosharp" }, "2": { "name": "entity.name.function.macrosharp" } }
+        },
+        { "name": "keyword.control.macrosharp", "match": "(?<!\\.)\\b(if|else|while|for|ret|brk|next|try|catch|out|err|each|in|where|by|desc|tx|ins|upd|del|save)\\b" },
+        { "name": "keyword.other.macrosharp", "match": "(?<!\\.)\\b(tbl|ext|proc|func|mac|use|cs|using|key|auto|req|uniq|on|var|new)\\b" },
+        { "name": "constant.language.macrosharp", "match": "\\b(true|false|null)\\b" },
+        { "name": "keyword.other.type.macrosharp", "match": "(?<!\\.)\\b(int|long|dec|dbl|bool|text|date|dt)\\b" },
+        { "name": "constant.numeric.macrosharp", "match": "\\b\\d+(\\.\\d+)?\\b" },
+        { "name": "variable.parameter.macrosharp", "match": "\\$[A-Za-z_]\\w*" }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.macrosharp", "match": "//.*$" },
+        { "name": "comment.block.macrosharp", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.macrosharp",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.macrosharp", "match": "\\\\.|\\{\\{|\\}\\}" },
+        { "name": "meta.interpolation.macrosharp", "match": "\\{[^{}\"]*\\}" }
+      ]
+    }
+  }
+}

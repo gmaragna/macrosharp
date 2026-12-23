@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "MacroSharp",
+  "classifications": ["Macro#"],
+  "identity": "MacroSharp.file",
+  "groupIdentity": "MacroSharp.file",
+  "name": "File Macro#",
+  "description": "Nuovo file sorgente Macro#",
+  "shortName": "mcs-file",
+  "sourceName": "Modulo1",
+  "defaultName": "Modulo1",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "item" },
+  "primaryOutputs": [{ "path": "Modulo1.mcs" }]
+}

@@ -1,0 +1,5 @@
+proc Main()
+{
+    var nome = inp("Come ti chiami? ");
+    out "Ciao {nome}!";
+}
